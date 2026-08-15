@@ -1,18 +1,19 @@
 package com.mesh2osmand.android.app.meshtastic
 
 import com.mesh2osmand.android.app.IAidlService
-import org.meshtastic.core.model.DataPacket
-import org.meshtastic.core.model.MessageStatus
-import org.meshtastic.core.model.NodeInfo
-import org.meshtastic.proto.MeshProtos
+import org.meshtastic.core.api.contract.model.events.NodeDBRecordUpdatedEvent
+import org.meshtastic.core.api.contract.model.events.PositionPacketReceivedEvent
+import org.meshtastic.core.api.contract.model.events.TextMessagePacketReceivedEvent
 
 interface IMeshtasticListener : IAidlService {
-    fun onNodeChangeReceived(nodeInfo: NodeInfo?)
-    fun onMessageStatusReceived(status: MessageStatus?)
-    fun onMeshConnectedReceived()
-    fun onMeshDisconnectedReceived()
-    fun onTextMessageReceived(dataPacket: DataPacket?)
-    fun onPositionReceived(from: String?, position: MeshProtos.Position)
-    fun onNodeInfoReceived(from: String?, meshUser: MeshProtos.User)
+
+    fun onNodeDBRecordUpdated(event: NodeDBRecordUpdatedEvent)
+    fun onTextMessagePacketReceived(event: TextMessagePacketReceivedEvent)
+
+
+    fun onRadioDeviceConnected()
+    fun onRadioDeviceDisconnected()
+
+    fun onPositionPacketReceived(event: PositionPacketReceivedEvent)
 }
 

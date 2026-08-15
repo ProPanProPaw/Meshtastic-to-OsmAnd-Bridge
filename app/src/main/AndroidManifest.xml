@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="com.geeksville.mesh.permission.BIND_MESH_SERVICE" />
+    <uses-permission android:name="com.geeksville.mesh.permission.google.debug.BIND_MESH_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -13,6 +14,7 @@
     
     <queries>
         <package android:name="com.geeksville.mesh" />
+        <package android:name="com.geeksville.mesh.google.debug" />
         <package android:name="net.osmand" />
         <package android:name="net.osmand.plus" />
     </queries>

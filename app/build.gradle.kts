@@ -36,9 +36,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.model)
-    implementation(projects.core.proto)
-    implementation(projects.core.service)
+
+    implementation(projects.core.apiContract)
 
     implementation(libs.androidx.activity)
     implementation(libs.androidx.appcompat)

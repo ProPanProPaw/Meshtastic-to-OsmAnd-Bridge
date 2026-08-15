@@ -24,13 +24,13 @@ import com.mesh2osmand.android.app.osmand.OsmAndAidlHelper
 import com.mesh2osmand.android.app.osmand.OsmAndHelper
 import com.mesh2osmand.android.app.osmand.OsmAndUtils
 import com.mesh2osmand.android.app.R
+import com.mesh2osmand.android.app.meshtastic.MeshEventListener
 import net.osmand.aidlapi.maplayer.point.AMapPoint
-import org.meshtastic.core.model.DataPacket
-import org.meshtastic.core.model.MeshUser
-import org.meshtastic.core.model.MessageStatus
-import org.meshtastic.core.model.NodeInfo
-import org.meshtastic.core.model.Position
-import org.meshtastic.proto.MeshProtos
+import org.meshtastic.core.api.contract.model.SubscriptionEvents
+import org.meshtastic.core.api.contract.model.events.NodeDBRecordUpdatedEvent
+import org.meshtastic.core.api.contract.model.events.PositionPacketReceivedEvent
+import org.meshtastic.core.api.contract.model.events.TextMessagePacketReceivedEvent
+import org.meshtastic.core.service.IMeshEventListener
 import java.util.Timer
 import java.util.TimerTask
 import kotlin.system.exitProcess
@@ -49,7 +49,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
     private val hearBeatInterval = 10
     private var meshAidlHelper: MeshtasticAidlHelper? = null
 
-    private var positionsList: GroupedSortedList = GroupedSortedList()
+    //private var positionsList: GroupedSortedList = GroupedSortedList()
     private var shouldRecreateOsmandLayer: Boolean = true
     private var osmAndHelper: OsmAndHelper? = null
 
@@ -97,8 +97,9 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
 
     private fun heartbeatCheck() {
 
-        myMeshId = meshAidlHelper?.getMyId()
-        meshConnectionState = meshAidlHelper?.connectionState()
+        myMeshId = meshAidlHelper?.getMyNodeId()
+        val nodeNumber = meshAidlHelper?.getMyNodeNumber()
+        meshConnectionState = meshAidlHelper?.getRadioDeviceConnectionState()
 
         if (meshConnectionState == null) {
             meshAidlHelper = MeshtasticAidlHelper(applicationContext, this@ForegroundService)
@@ -190,6 +191,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
         private const val ACTION_STOP = "ACTION_STOP"
     }
 
+    /*
     override fun onNodeChangeReceived(nodeInfo: NodeInfo?) {
         /*val mainTextView = findViewById<TextView>(R.id.mainTextView)
         mainTextView.text = nodeInfo?.toString()*/
@@ -223,6 +225,8 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
         updateNotification()
     }
 
+     */
+
     fun getVeryShortName(shortName: String?, userId: String): String {
         return StringHelper.getFirstCodePoint(shortName) ?: userId.reversed().take(3).reversed()
     }
@@ -233,6 +237,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
             return
         }
 
+        /*
         val points = positionsList.toMapPoints(OsmandLayerId, applicationContext, osmAndHelper)
 
         if(shouldRecreateOsmandLayer){
@@ -250,6 +255,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
         for(mapPoint in points) {
             updateOrRecreateOsmandPoint(mapPoint)
         }
+        */
 
         lastMapUpdate = System.currentTimeMillis()
     }
@@ -257,46 +263,41 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
 
     fun updateOsmandWidgets() {
 
+        /*
         val widgetsInfo = positionsList.toWidgetInfo(OsmandLayerId, applicationContext, osmAndHelper)
 
         for(widgetInfo in widgetsInfo) {
             updateOrRecreateOsmandWidgetsForUser(widgetInfo)
         }
+
+         */
     }
 
-
-    override fun onMessageStatusReceived(status: MessageStatus?) {
-        /*val mainTextView = findViewById<TextView>(R.id.mainTextView)
-        mainTextView.text = status?.toString()*/
+    override fun onNodeDBRecordUpdated(event: NodeDBRecordUpdatedEvent) {
+        // TODO("Not yet implemented")
     }
 
-    override fun onMeshConnectedReceived() {
+    override fun onTextMessagePacketReceived(event: TextMessagePacketReceivedEvent) {
+        // TODO("Not yet implemented")
+    }
+
+    override fun onRadioDeviceConnected() {
+
+        val g = "1"
         /*val statusImageView = findViewById<ImageView>(R.id.statusImageView)
         statusImageView.setImageResource(android.R.color.holo_green_light)*/
     }
 
-    override fun onMeshDisconnectedReceived() {
+    override fun onRadioDeviceDisconnected() {
+
+        val g = "1"
         /*val statusImageView = findViewById<ImageView>(R.id.statusImageView)
         statusImageView.setImageResource(android.R.color.holo_red_light)*/
     }
 
-    override fun onTextMessageReceived(dataPacket: DataPacket?) {
-        /*if (dataPacket?.bytes == null)
-            return;
+    override fun onPositionPacketReceived(event: PositionPacketReceivedEvent) {
 
-        val mainTextView = findViewById<TextView>(R.id.mainTextView)
-        val message = String(dataPacket.bytes!!);
-        mainTextView.text = message*/
-    }
-
-    override fun onPositionReceived(
-        from: String?,
-        position: MeshProtos.Position
-    ) {
-        if(from == null) {
-            return
-        }
-
+        /*
         val lastNodeInfo = positionsList.getGroup(from).lastOrNull()?.value
 
         if(lastNodeInfo == null) {
@@ -312,7 +313,9 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
 
         sendPointesToOsmand();
         updateNotification()
+        */
     }
+
 
     private fun getMyLocation(): Location? {
         val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -325,6 +328,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
             ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
     }
 
+    /*
     override fun onNodeInfoReceived(
         from: String?,
         meshUser: MeshProtos.User
@@ -351,6 +355,7 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
         sendPointesToOsmand();
         updateNotification()
     }
+     */
 
     override fun onServiceConnected(serviceName: String) {
 
@@ -358,6 +363,22 @@ class ForegroundService : Service(), IMeshtasticListener, IOsmAndServiceListener
             osmAndLastAction = "❓ service connected"
         } else if (serviceName == MeshtasticAidlHelper.TAG) {
             meshLastAction = "❓ service connected"
+
+
+
+
+            val subscribeEvents = mutableSetOf(
+                SubscriptionEvents.RADIO_DEVICE_CONNECTED,
+                SubscriptionEvents.RADIO_DEVICE_DISCONNECTED,
+                SubscriptionEvents.TEXT_MESSAGE_PACKET_RECEIVED,
+                SubscriptionEvents.NODE_DB_RECORD_UPDATED,
+            )
+            val meshListener = MeshEventListener(this)
+
+            meshAidlHelper?.registerListener(
+                meshListener,
+                subscribeEvents.toTypedArray()
+            )
         }
         updateNotification()
 

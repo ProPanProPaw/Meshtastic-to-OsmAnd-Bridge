@@ -57,7 +57,6 @@ kover {
 
 dependencies {
     kover(projects.app)
-    kover(projects.core.model)
 }
 
 dependencyAnalysis {

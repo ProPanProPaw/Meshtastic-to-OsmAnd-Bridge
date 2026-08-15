@@ -16,13 +16,14 @@
  */
 
 include(
-    ":core:model",
-    ":core:proto",
-    ":core:service",
     ":core:strings",
     ":core:data",
     ":app",
+    ":core:api-contract"
 )
+
+project(":core:api-contract").projectDir = File("D:\\Projects\\Meshtastic-Android\\core\\api-contract")
+
 rootProject.name = "Meshtastic-to-OsmAnd-Bridge"
 
 // https://docs.gradle.org/current/userguide/declaring_dependencies.html#sec:type-safe-project-accessors

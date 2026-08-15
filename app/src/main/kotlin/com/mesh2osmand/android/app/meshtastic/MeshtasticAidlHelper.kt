@@ -1,22 +1,11 @@
 package com.mesh2osmand.android.app.meshtastic
 
-import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.ServiceConnection
-import android.os.Build
 import android.os.IBinder
-import android.util.Log
-import com.google.protobuf.ByteString
-import org.meshtastic.core.model.DataPacket
-import org.meshtastic.core.model.MessageStatus
-import org.meshtastic.core.model.MyNodeInfo
-import org.meshtastic.core.model.NodeInfo
-import org.meshtastic.core.service.IMeshService
-import org.meshtastic.proto.MeshProtos
-import org.meshtastic.proto.Portnums
+import org.meshtastic.core.service.IMeshTransportService
 import java.util.concurrent.ConcurrentHashMap
 
 
@@ -31,6 +20,8 @@ data class MeshPeer(
     val lastStateVersion: Long = 0L,
     val hasPKC: Boolean = false,
 )
+
+
 class MeshtasticAidlHelper(private val context: Context, private val listener: IMeshtasticListener?) {
 
     companion object {
@@ -39,11 +30,12 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
     }
 
     private val peersMap = ConcurrentHashMap<String, MeshPeer>()
-    private var meshServiceAidlInterface: IMeshService? = null
+    public var meshServiceAidlInterface: IMeshTransportService? = null
 
     private val mConnection = object : ServiceConnection {
+
         override fun onServiceConnected(className: ComponentName, service: IBinder) {
-            meshServiceAidlInterface = IMeshService.Stub.asInterface(service)
+            meshServiceAidlInterface = IMeshTransportService.Stub.asInterface(service)
             listener?.onServiceConnected(TAG)
         }
 
@@ -56,7 +48,7 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
     init {
         bindService()
 
-
+/*
         val meshtasticReceiver: BroadcastReceiver =
             object : BroadcastReceiver() {
                 @Suppress("ReturnCount")
@@ -241,17 +233,23 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
             context.registerReceiver(meshtasticReceiver, filter)
         }
         Log.d(TAG, "Registered meshtasticPacketReceiver")
+        */
     }
 
     private fun bindService(): Boolean {
         if (meshServiceAidlInterface == null) {
-            val intent = Intent("com.geeksville.mesh.Service").apply {
-                setClassName("com.geeksville.mesh", "com.geeksville.mesh.service.MeshService")
+
+            /*val intent = Intent("com.geeksville.mesh.TransportService").apply {
+                setClassName("com.geeksville.mesh", "com.geeksville.mesh.service.MeshTransportService")
+            }
+*/
+            val intent = Intent("com.geeksville.mesh.TransportService").apply {
+                setClassName("com.geeksville.mesh.google.debug", "org.meshtastic.core.service.MeshService")
             }
 
             val wasBinded = context.bindService(intent, mConnection, Context.BIND_AUTO_CREATE)
 
-            return if (context.bindService(intent, mConnection, Context.BIND_AUTO_CREATE)) {
+            return if (wasBinded) {
                 listener?.onServiceBinded(TAG)
                 true
             } else {
@@ -263,7 +261,7 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
     }
 
 
-
+/*
     private fun DataPacket.toMeshPacket(): MeshProtos.MeshPacket {
         try {
             val builder = MeshProtos.MeshPacket.newBuilder()
@@ -311,6 +309,8 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
         }
     }
 
+ */
+
     fun cleanupResources() {
         if (meshServiceAidlInterface != null) {
             context.unbindService(mConnection)
@@ -318,14 +318,29 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
         }
     }
 
-    public fun getMyId(): String? {
+    public fun getMyNodeId(): String? {
         try {
-            return meshServiceAidlInterface?.getMyId()
+            return meshServiceAidlInterface?.getMyNodeId()
         } catch (e: Exception) {
             return null
         }
     }
 
+    public fun getMyNodeNumber(): Int? {
+        try {
+
+            val number = meshServiceAidlInterface?.getMyNodeNumber()
+
+            if(number == -1){
+                return null
+            }
+
+            return number
+        } catch (e: Exception) {
+            return null
+        }
+    }
+/*
     public fun getMyNodeInfo(): MyNodeInfo? {
 
         if (meshServiceAidlInterface == null) {
@@ -339,12 +354,21 @@ class MeshtasticAidlHelper(private val context: Context, private val listener: I
             return null
         }
     }
+    */
 
-    public fun connectionState(): String? {
+    public fun getRadioDeviceConnectionState(): String? {
         try {
-            return meshServiceAidlInterface?.connectionState()
+            return meshServiceAidlInterface?.getRadioDeviceConnectionState()
         } catch (e: Exception) {
             return null
+        }
+    }
+
+    public fun registerListener(listener: MeshEventListener, listenEventTypes: Array<String>?): Boolean {
+        try {
+            return meshServiceAidlInterface?.registerListener(listener, listenEventTypes) == true
+        } catch (e: Exception) {
+            return false
         }
     }
 }

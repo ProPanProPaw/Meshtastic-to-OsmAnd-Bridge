@@ -11,12 +11,11 @@ import androidx.core.content.FileProvider
 import com.mesh2osmand.android.app.osmand.OsmAndHelper
 import net.osmand.aidlapi.map.ALatLon
 import net.osmand.aidlapi.maplayer.point.AMapPoint
-import org.meshtastic.core.model.NodeInfo
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.random.Random
 
-
+/*
 public data class Item(val userId: String, val value: NodeInfo)
 
 public class GroupedSortedList {
@@ -225,4 +224,4 @@ public class GroupedSortedList {
         }
     }
 }
-
+*/
